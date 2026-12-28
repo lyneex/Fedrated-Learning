@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FedCardio — Multimodal Federated Learning Demo</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #293548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .pill.green {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 12px 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main { max-width: 1340px; margin: 0 auto; padding: 22px 28px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h2 { font-size: 1.02rem; font-weight: 700; margin-bottom: 10px; color: #f8fafc; }
+    .card h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.85rem; font-weight: 800; margin: 4px 0; }
+    .kpi-sub { font-size: 0.8rem; color: var(--green); }
+
+    .section-gap { margin-top: 20px; }
+
+    .hospital-card {
+      background: linear-gradient(180deg, #131c31 0%, #111827 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+    }
+    .mask-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      margin: 3px 4px 0 0;
+      border-radius: 6px;
+      background: rgba(129, 140, 248, 0.14);
+      color: #c7d2fe;
+    }
+    .server-banner {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px dashed rgba(52, 211, 153, 0.4);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .good { color: var(--green); font-weight: 700; }
+    .warn { color: var(--amber); font-weight: 700; }
+    .bad { color: var(--red); font-weight: 700; }
+
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-green { background: var(--green); color: #022c22; }
+
+    .preset-list { display: flex; flex-direction: column; gap: 8px; }
+    .preset-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--accent); background: #1e293b; }
+    .preset-btn .pt-title { font-weight: 600; font-size: 0.86rem; }
+    .preset-btn .pt-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .toggle-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .toggle-row label { display: flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer; }
+
+    .result-box {
+      padding: 18px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .prob-big { font-size: 2.5rem; font-weight: 800; line-height: 1.1; }
+    .bar-track {
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .ecg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 800px) { .ecg-grid, .grid-2 { grid-template-columns: 1fr; } }
+    .ecg-panel {
+      background: #060b16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .ecg-panel .lead-lbl { font-size: 0.72rem; color: var(--green); font-weight: 700; margin-bottom: 4px; }
+
+    .plot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .plot-card img {
+      width: 100%;
+      border-radius: 8px;
+      background: #fff;
+      margin-top: 8px;
+    }
+    pre.console {
+      background: #050914;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+    }
+    .gt-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>FedCardio — Multimodal Federated Cardiovascular Prediction</h1>
+      <p>3-Hospital Privacy-Preserving Learning across PTB-XL (12-Lead ECG) &amp; Outpatient Clinical EHR</p>
+    </div>
+    <div class="pill-row">
+      <span class="pill green">Zero Raw Data Shared</span>
+      <span class="pill">Modality-Aware FedAvg</span>
+      <span class="pill" id="hdr-params">813,504 Params</span>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('overview', this)">1. Overview &amp; Results</button>
+    <button class="tab-btn" onclick="switchTab('predict', this)">2. Live Patient Predictor</button>
+    <button class="tab-btn" onclick="switchTab('simulate', this)">3. Live Federated Round</button>
+    <button class="tab-btn" onclick="switchTab('validate', this)">4. Reviewer Validation &amp; Tests</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-4" id="kpi-cards"></div>
+
+      <div class="card section-gap">
+        <h2>3-Hospital Decentralized Topology (Heterogeneous Modalities)</h2>
+        <div class="grid-3" id="hospital-cards"></div>
+        <div class="server-banner">
+          <div>
+            <strong>Central Aggregation Server (Modality-Aware FedAvg):</strong>
+            Routes <code>ecg_encoder</code> strictly across H0+H1, <code>spec_encoder</code> strictly from H0, and shared fusion layers across H0+H1+H2 using tempered <code>&radic;n<sub>k</sub></code> weights.
+          </div>
+          <span class="pill green">0 Patient Rows Transmitted</span>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <h2>Held-Out Test Benchmark (15,883 Unseen Patients — Centralized vs. Federated)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Scenario (Missing-Modality Ablation)</th>
+                <th>Mask</th>
+                <th class="num">N</th>
+                <th class="num">Centralized AUC</th>
+                <th class="num">Federated AUC</th>
+                <th class="num">Federated F1</th>
+                <th class="num">Federated Acc</th>
+                <th class="num">Gap (FL - Cent)</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <h2>Training &amp; Evaluation Visuals (Saved Run Artifacts)</h2>
+        <div class="plot-grid" id="plot-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE PREDICTOR -->
+    <section id="tab-predict" class="tab-panel">
+      <div class="grid-2" style="grid-template-columns: minmax(300px, 0.95fr) minmax(420px, 1.35fr);">
+        <!-- Left column: Presets & Upload -->
+        <div class="card">
+          <h2>1. Choose Unseen Held-Out Patient or Upload</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+            Every preset below is a real patient strictly excluded from training (PTB-XL Fold 10 or <code>cardio_train.csv</code> 20% test split).
+          </p>
+          <div class="preset-list" id="preset-list"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn btn-secondary" onclick="loadRandomPatient('ptbxl')">Random Held-Out PTB-XL</button>
+            <button class="btn btn-secondary" onclick="loadRandomPatient('cardio_csv')">Random Held-Out CSV</button>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <h3>Upload Custom Patient File (.csv or 12-lead .npy)</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="file" id="upload-file" accept=".csv,.npy" style="font-size:0.82rem;color:var(--muted);" />
+              <button class="btn btn-secondary" onclick="predictUpload()">Predict File</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Inputs, Modality Toggles & Output -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h2>2. Active Modalities &amp; Clinical Features</h2>
+            <div class="toggle-row">
+              <label><input type="checkbox" id="chk-ehr" checked onchange="runPrediction()" /> Tabular EHR (<code>m<sub>0</sub></code>)</label>
+              <label><input type="checkbox" id="chk-ecg" checked onchange="runPrediction()" /> 1D 12-Lead ECG (<code>m<sub>1</sub></code>)</label>
+              <label><input type="checkbox" id="chk-spec" checked onchange="runPrediction()" /> 2D ECG Spectrogram (<code>m<sub>2</sub></code>)</label>
+              <span class="mask-badge" id="active-mask-badge">mask: [1, 1, 1]</span>
+            </div>
+
+            <div class="form-grid" id="clinical-form">
+              <div class="field"><label>Age (years)</label><input id="f-age_years" type="number" step="0.5" placeholder="e.g. 58" /></div>
+              <div class="field"><label>Sex</label>
+                <select id="f-sex"><option value="">Unobserved</option><option value="0">Female (0)</option><option value="1">Male (1)</option></select>
+              </div>
+              <div class="field"><label>Height (cm)</label><input id="f-height" type="number" step="1" placeholder="170" /></div>
+              <div class="field"><label>Weight (kg)</label><input id="f-weight" type="number" step="0.5" placeholder="74" /></div>
+              <div class="field"><label>Systolic BP</label><input id="f-ap_hi" type="number" step="1" placeholder="120" /></div>
+              <div class="field"><label>Diastolic BP</label><input id="f-ap_lo" type="number" step="1" placeholder="80" /></div>
+              <div class="field"><label>Cholesterol (1-3)</label>
+                <select id="f-cholesterol"><option value="">Unobserved</option><option value="1">1 - Normal</option><option value="2">2 - Above</option><option value="3">3 - Well Above</option></select>
+              </div>
+              <div class="field"><label>Glucose (1-3)</label>
+                <select id="f-gluc"><option value="">Unobserved</option><option value="1">1 - Normal</option><option value="2">2 - Above</option><option value="3">3 - Well Above</option></select>
+              </div>
+              <div class="field"><label>Smoker</label>
+                <select id="f-smoke"><option value="">Unobserved</option><option value="0">No (0)</option><option value="1">Yes (1)</option></select>
+              </div>
+              <div class="field"><label>Alcohol</label>
+                <select id="f-alco"><option value="">Unobserved</option><option value="0">No (0)</option><option value="1">Yes (1)</option></select>
+              </div>
+              <div class="field"><label>Active</label>
+                <select id="f-active"><option value="">Unobserved</option><option value="1">Yes (1)</option><option value="0">No (0)</option></select>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn" onclick="runPrediction()">Run Global Model Prediction</button>
+              <button class="btn btn-secondary" onclick="clearClinicalToCustomCSV()">Reset to Custom Outpatient</button>
+              <span style="font-size:0.8rem;color:var(--muted);" id="ecg-status-note">No ECG waveform attached</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>3. Global Federated Model Prediction</h2>
+            <div class="result-box" id="pred-result">
+              <div style="color:var(--muted);font-size:0.9rem;">Select a patient preset or click Run Prediction.</div>
+            </div>
+            <div id="ecg-container" style="display:none;margin-top:14px;">
+              <h3>Real 12-Lead ECG Waveform Preview (4 Diagnostic Leads: I, II, V1, V5)</h3>
+              <div class="ecg-grid" id="ecg-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE FEDERATED SIMULATION -->
+    <section id="tab-simulate" class="tab-panel">
+      <div class="card">
+        <h2>Live 3-Hospital Federated Round Simulator (Privacy &amp; Modality-Aware FedAvg Proof)</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+          Executes a real federated round on fresh private hospital slices without sending any patient rows to the server.
+          Inspect the per-encoder L2 weight deltas below to verify that absent-modality hospitals produce <strong>exact 0.00000 weight updates</strong> on missing encoders.
+        </p>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:0.85rem;">Samples / Hospital:
+            <select id="sim-samples" style="background:#0f172a;color:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:6px 8px;">
+              <option value="64">64 (Fast ~2s)</option>
+              <option value="128" selected>128 (Recommended ~3s)</option>
+              <option value="256">256 (~6s)</option>
+            </select>
+          </label>
+          <button class="btn btn-green" id="btn-sim" onclick="runLiveRound()">Simulate 1 Live Federated Round</button>
+          <span id="sim-status" style="font-size:0.84rem;color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <div id="sim-output" class="section-gap"></div>
+    </section>
+
+    <!-- TAB 4: LIVE VALIDATION & TESTS -->
+    <section id="tab-validate" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Live Held-Out Validation Across Missing Modalities</h2>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+            Runs the trained federated checkpoint live on unseen patients from PTB-XL Fold 10 and <code>cardio_train.csv</code> test split under all 5 modality masks.
+          </p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+            <select id="val-cap" style="background:#0f172a;color:#f1f5f9;border:1px solid var(--border);border-radius:6px;padding:7px 10px;">
+              <option value="200">200 patients / cohort (~2s)</option>
+              <option value="500" selected>500 patients / cohort (~4s)</option>
+              <option value="1000">1,000 patients / cohort (~8s)</option>
+              <option value="2158">Full PTB-XL Fold 10 (2,158 / cohort)</option>
+            </select>
+            <button class="btn" id="btn-val" onclick="runLiveValidation()">Run Live Validation</button>
+          </div>
+          <div id="val-output" style="font-size:0.85rem;color:var(--muted);">Click "Run Live Validation" to compute live held-out metrics.</div>
+        </div>
+
+        <div class="card">
+          <h2>Automated Verification Test Suite (pytest)</h2>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+            Executes <code>tests/test_pipeline.py</code> live to verify zero-gradient isolation, Modality-Aware FedAvg math, WFDB 100 Hz / 500 Hz loading, scaler masking, and end-to-end inference.
+          </p>
+          <button class="btn btn-green" id="btn-test" onclick="runPytest()">Run Automated Tests (9 checks)</button>
+          <div id="test-badge" style="margin:10px 0;font-size:0.86rem;"></div>
+          <pre class="console" id="test-console">Click "Run Automated Tests" to execute pytest live...</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentPreset = null;
+    let currentPtbCacheIdx = null;
+    const FIELDS = ["age_years", "sex", "height", "weight", "ap_hi", "ap_lo", "cholesterol", "gluc", "smoke", "alco", "active"];
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function loadOverview() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      document.getElementById('hdr-params').textContent = `${data.total_parameters.toLocaleString()} Params`;
+
+      const fed = data.federated_suite || {};
+      const base = data.baseline_suite || {};
+
+      const kpis = [
+        { label: "PTB-XL Multimodal AUC", val: (fed.ptbxl_full?.roc_auc || 0).toFixed(4), sub: `vs Centralized ${(base.ptbxl_full?.roc_auc || 0).toFixed(4)}` },
+        { label: "Tabular CSV-Only AUC", val: (fed.cardio_csv_only?.roc_auc || 0).toFixed(4), sub: `13,725 held-out outpatient rows` },
+        { label: "Waveform-Only AUC", val: (fed.ptbxl_ecg_only?.roc_auc || 0).toFixed(4), sub: `Graceful missing EHR [0, 1, 1]` },
+        { label: "Combined Held-Out AUC", val: (fed.combined?.roc_auc || 0).toFixed(4), sub: `15,883 patients | +${(((fed.combined?.roc_auc||0)-(base.combined?.roc_auc||0))).toFixed(4)} vs Central` },
+      ];
+      document.getElementById('kpi-cards').innerHTML = kpis.map(k => `
+        <div class="card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('hospital-cards').innerHTML = data.hospitals.map(h => `
+        <div class="hospital-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.92rem;">${h.name}</strong>
+            <span class="mask-badge">[${h.mask.join(', ')}]</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">${h.dataset} &middot; <strong>${h.train_samples.toLocaleString()}</strong> train encounters (CVD ${(h.cvd_rate*100).toFixed(1)}%)</div>
+          <div>${h.modalities.map(m => `<span class="tag">${m}</span>`).join('')}</div>
+        </div>
+      `).join('');
+
+      const rows = [
+        ["combined", "Combined Held-Out Test", "Mixed"],
+        ["cardio_csv_only", "Tabular CSV Only (cardio_train.csv)", "[1, 0, 0]"],
+        ["ptbxl_full", "PTB-XL Full Multimodal (EHR + 1D + 2D)", "[1, 1, 1]"],
+        ["ptbxl_ehr_ecg", "PTB-XL EHR + 1D ECG (No 2D Spec)", "[1, 1, 0]"],
+        ["ptbxl_ecg_only", "PTB-XL Waveform Only (No EHR)", "[0, 1, 1]"],
+        ["ptbxl_1d_only", "PTB-XL 1D ECG Only (No EHR, No 2D)", "[0, 1, 0]"],
+      ];
+      document.getElementById('benchmark-tbody').innerHTML = rows.map(([key, label, mask]) => {
+        const f = fed[key] || {};
+        const b = base[key] || {};
+        const gap = (f.roc_auc || 0) - (b.roc_auc || 0);
+        const gapCls = gap >= 0 ? 'good' : 'warn';
+        return `
+          <tr>
+            <td><strong>${label}</strong></td>
+            <td><span class="mask-badge">${mask}</span></td>
+            <td class="num">${(f.n_samples || 0).toLocaleString()}</td>
+            <td class="num">${(b.roc_auc || 0).toFixed(4)}</td>
+            <td class="num good">${(f.roc_auc || 0).toFixed(4)}</td>
+            <td class="num">${(f.f1 || 0).toFixed(4)}</td>
+            <td class="num">${((f.accuracy || 0) * 100).toFixed(2)}%</td>
+            <td class="num ${gapCls}">${gap >= 0 ? '+' : ''}${gap.toFixed(4)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const plotMeta = [
+        ["Model Comparison (Centralized vs Hospitals vs Federated)", data.plots.model_comparison],
+        ["Federated Convergence — Global Validation Accuracy", data.plots.accuracy_curve],
+        ["Federated Convergence — Global Validation Loss", data.plots.loss_curve],
+        ["Federated Global Model — Confusion Matrix", data.plots.confusion_matrix],
+      ];
+      document.getElementById('plot-grid').innerHTML = plotMeta.map(([title, src]) => `
+        <div class="plot-card">
+          <h3>${title}</h3>
+          <img src="${src}" alt="${title}" loading="lazy" />
+        </div>
+      `).join('');
+    }
+
+    async function loadPresets() {
+      const res = await fetch('/api/presets');
+      const data = await res.json();
+      const container = document.getElementById('preset-list');
+      container.innerHTML = data.presets.map((p, idx) => `
+        <button class="preset-btn ${idx === 3 ? 'active' : ''}" id="preset-${p.id}" onclick='selectPatient(${JSON.stringify(p)})'>
+          <div class="pt-title">${p.title}</div>
+          <div class="pt-sub">${p.subtitle}</div>
+        </button>
+      `).join('');
+      if (data.presets.length > 3) selectPatient(data.presets[3]);
+    }
+
+    function selectPatient(p) {
+      currentPreset = p;
+      currentPtbCacheIdx = p.ptb_cache_idx;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('preset-' + p.id);
+      if (btn) btn.classList.add('active');
+
+      for (const f of FIELDS) {
+        const el = document.getElementById('f-' + f);
+        if (!el) continue;
+        const val = p.clinical ? p.clinical[f] : undefined;
+        el.value = (val !== undefined && val !== null) ? String(val) : '';
+      }
+
+      const hasEcg = p.ptb_cache_idx !== null && p.ptb_cache_idx !== undefined;
+      document.getElementById('chk-ehr').checked = true;
+      document.getElementById('chk-ecg').checked = hasEcg;
+      document.getElementById('chk-spec').checked = hasEcg;
+      document.getElementById('chk-ecg').disabled = !hasEcg;
+      document.getElementById('chk-spec').disabled = !hasEcg;
+      document.getElementById('ecg-status-note').textContent = hasEcg
+        ? `Attached real PTB-XL 12-lead ECG (ecg_id=${p.ecg_id})`
+        : 'Tabular CSV patient (no ECG waveform attached)';
+
+      runPrediction();
+    }
+
+    async function loadRandomPatient(cohort) {
+      const res = await fetch(`/api/random-patient?cohort=${cohort}`);
+      const p = await res.json();
+      selectPatient(p);
+    }
+
+    function clearClinicalToCustomCSV() {
+      currentPreset = null;
+      currentPtbCacheIdx = null;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      const defaults = { age_years: 62, sex: 1, height: 172, weight: 86, ap_hi: 155, ap_lo: 95, cholesterol: 3, gluc: 2, smoke: 1, alco: 0, active: 0 };
+      for (const f of FIELDS) {
+        document.getElementById('f-' + f).value = String(defaults[f] ?? '');
+      }
+      document.getElementById('chk-ehr').checked = true;
+      document.getElementById('chk-ecg').checked = false;
+      document.getElementById('chk-spec').checked = false;
+      document.getElementById('chk-ecg').disabled = true;
+      document.getElementById('chk-spec').disabled = true;
+      document.getElementById('ecg-status-note').textContent = 'Custom Outpatient CSV input (no ECG)';
+      runPrediction();
+    }
+
+    function gatherClinicalForm() {
+      const obj = {};
+      for (const f of FIELDS) {
+        const val = document.getElementById('f-' + f).value;
+        if (val !== '') obj[f] = Number(val);
+      }
+      return obj;
+    }
+
+    async function runPrediction() {
+      const use_ehr = document.getElementById('chk-ehr').checked;
+      const use_ecg = document.getElementById('chk-ecg').checked && currentPtbCacheIdx !== null;
+      const use_spec = document.getElementById('chk-spec').checked && currentPtbCacheIdx !== null;
+      document.getElementById('active-mask-badge').textContent = `mask: [${+use_ehr}, ${+use_ecg}, ${+use_spec}]`;
+
+      const res = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clinical: gatherClinicalForm(),
+          ptb_cache_idx: currentPtbCacheIdx,
+          use_ehr,
+          use_ecg,
+          use_spec,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('pred-result').innerHTML = `<div class="bad">${data.detail || 'Prediction error'}</div>`;
+        return;
+      }
+      renderPredictionResult(data, currentPreset);
+    }
+
+    async function predictUpload() {
+      const fileInput = document.getElementById('upload-file');
+      if (!fileInput.files.length) { alert('Choose a .csv or .npy file first.'); return; }
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const res = await fetch('/api/predict-upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (!res.ok) { alert(data.detail || 'Upload error'); return; }
+      currentPreset = { title: `Uploaded: ${data.source_file}`, ground_truth: null };
+      renderPredictionResult(data, currentPreset);
+    }
+
+    function renderPredictionResult(data, preset) {
+      const pct = (data.cvd_probability * 100).toFixed(1);
+      const color = data.prediction === 1 ? 'var(--red)' : 'var(--green)';
+      const att = data.attention_weights;
+
+      let gtHtml = '';
+      if (preset && preset.ground_truth !== null && preset.ground_truth !== undefined) {
+        const match = data.prediction === preset.ground_truth;
+        gtHtml = `
+          <div class="gt-banner">
+            <strong>Held-Out Ground Truth:</strong> ${preset.ground_truth_label} &nbsp;|&nbsp;
+            <span class="${match ? 'good' : 'warn'}">${match ? 'MATCHES GROUND TRUTH' : 'DIFFERS FROM GROUND TRUTH'}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('pred-result').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div class="kpi-label">Predicted CVD Risk Probability</div>
+            <div class="prob-big" style="color:${color}">${pct}%</div>
+            <div style="font-weight:700;font-size:1rem;color:${color};margin-top:2px;">${data.label} (${data.risk_tier} Risk)</div>
+          </div>
+          <div style="text-align:right;font-size:0.82rem;color:var(--muted);">
+            <div>Presence Mask: <span class="mask-badge">[${data.modality_mask.join(', ')}]</span></div>
+            <div style="margin-top:4px;">Decision Threshold: <strong>${data.threshold}</strong></div>
+            <div style="margin-top:4px;">Inference Latency: <strong>${data.latency_ms} ms</strong></div>
+          </div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+        ${gtHtml}
+        <div style="margin-top:14px;">
+          <div class="kpi-label" style="margin-bottom:6px;">Learned Modality Attention Gate Weights (&alpha;)</div>
+          <div class="grid-3" style="gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>Tabular EHR</span><strong>${(att.ehr*100).toFixed(1)}%</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${att.ehr*100}%;background:var(--accent);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>1D ECG Waveform</span><strong>${(att.ecg_1d*100).toFixed(1)}%</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${att.ecg_1d*100}%;background:var(--green);"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span>2D ECG Spectrogram</span><strong>${(att.ecg_2d_spec*100).toFixed(1)}%</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${att.ecg_2d_spec*100}%;background:var(--accent-2);"></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ecgWrap = document.getElementById('ecg-container');
+      if (data.ecg_traces) {
+        ecgWrap.style.display = 'block';
+        document.getElementById('ecg-grid').innerHTML = Object.entries(data.ecg_traces)
+          .map(([lead, pts]) => renderEcgSvg(lead, pts))
+          .join('');
+      } else {
+        ecgWrap.style.display = 'none';
+      }
+    }
+
+    function renderEcgSvg(leadName, pts) {
+      const w = 360, h = 86;
+      const min = Math.min(...pts), max = Math.max(...pts);
+      const span = Math.max(max - min, 0.5);
+      const poly = pts.map((v, i) => {
+        const x = (i / (pts.length - 1)) * w;
+        const y = h - 8 - ((v - min) / span) * (h - 16);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `
+        <div class="ecg-panel">
+          <div class="lead-lbl">${leadName} (10s, 100 Hz)</div>
+          <svg viewBox="0 0 ${w} ${h}" width="100%" height="78">
+            <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#1e293b" stroke-dasharray="3,3" />
+            <polyline fill="none" stroke="#34d399" stroke-width="1.4" points="${poly}" />
+          </svg>
+        </div>
+      `;
+    }
+
+    async function runLiveRound() {
+      const btn = document.getElementById('btn-sim');
+      const status = document.getElementById('sim-status');
+      btn.disabled = true;
+      status.textContent = 'Running private local training on H0, H1, H2 + Modality-Aware FedAvg...';
+      try {
+        const res = await fetch('/api/simulate-round', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ samples_per_hospital: Number(document.getElementById('sim-samples').value), local_epochs: 1 }),
+        });
+        const d = await res.json();
+        status.textContent = `Completed in ${d.elapsed_seconds}s | 0 raw records shared`;
+        document.getElementById('sim-output').innerHTML = `
+          <div class="card">
+            <h2>Round Execution Audit (Zero Raw Data Exchanged)</h2>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="hospital-card">
+                <div class="kpi-label">Raw Patient Rows Sent</div>
+                <div class="kpi-val good">${d.raw_data_shared}</div>
+                <div class="kpi-sub">Strictly weights only (${d.parameters_communicated_per_hospital.toLocaleString()} params)</div>
+              </div>
+              <div class="hospital-card">
+                <div class="kpi-label">PTB-XL Val AUC (Before &rarr; After)</div>
+                <div class="kpi-val">${d.validation_before.ptbxl_auc} &rarr; ${d.validation_after.ptbxl_auc}</div>
+                <div class="kpi-sub">Evaluated on unseen Fold 10 slice</div>
+              </div>
+              <div class="hospital-card">
+                <div class="kpi-label">Cardio CSV Val AUC (Before &rarr; After)</div>
+                <div class="kpi-val">${d.validation_before.cardio_csv_auc} &rarr; ${d.validation_after.cardio_csv_auc}</div>
+                <div class="kpi-sub">Evaluated on unseen CSV test slice</div>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Hospital Client</th>
+                  <th class="num">Local Loss</th>
+                  <th class="num">Raw Sent</th>
+                  <th class="num">&Delta; ehr_encoder</th>
+                  <th class="num">&Delta; ecg_encoder</th>
+                  <th class="num">&Delta; spec_encoder</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.hospital_logs.map(h => `
+                  <tr>
+                    <td><strong>${h.hospital}</strong></td>
+                    <td class="num">${h.local_loss.toFixed(4)}</td>
+                    <td class="num good">${h.raw_records_sent_to_server}</td>
+                    <td class="num">${h.encoder_weight_deltas.ehr_encoder.toFixed(5)}</td>
+                    <td class="num ${h.encoder_weight_deltas.ecg_encoder === 0 ? 'good' : ''}">${h.encoder_weight_deltas.ecg_encoder.toFixed(5)}</td>
+                    <td class="num ${h.encoder_weight_deltas.spec_encoder === 0 ? 'good' : ''}">${h.encoder_weight_deltas.spec_encoder.toFixed(5)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="server-banner" style="margin-top:14px;">
+              <div>
+                <strong>Server Aggregation Routing:</strong><br/>
+                &bull; <code>ecg_encoder.*</code>: ${d.aggregation_routing["ecg_encoder.*"]}<br/>
+                &bull; <code>spec_encoder.*</code>: ${d.aggregation_routing["spec_encoder.*"]}<br/>
+                &bull; <code>ehr_encoder.* &amp; fusion/classifier</code>: ${d.aggregation_routing["ehr_encoder.* & fusion/classifier"]}
+              </div>
+            </div>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runLiveValidation() {
+      const btn = document.getElementById('btn-val');
+      const out = document.getElementById('val-output');
+      btn.disabled = true;
+      out.innerHTML = 'Running live inference on unseen held-out test patients...';
+      try {
+        const res = await fetch('/api/validate-live', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ max_samples_per_cohort: Number(document.getElementById('val-cap').value) }),
+        });
+        const d = await res.json();
+        out.innerHTML = `
+          <div style="margin-bottom:8px;color:var(--green);font-weight:600;">
+            Completed live validation in ${d.elapsed_seconds}s (threshold=${d.threshold}, ${d.samples_per_cohort} patients/cohort)
+          </div>
+          <table>
+            <thead>
+              <tr><th>Scenario</th><th class="num">N</th><th class="num">Acc</th><th class="num">F1</th><th class="num">ROC-AUC</th></tr>
+            </thead>
+            <tbody>
+              ${Object.entries(d.results).map(([name, m]) => `
+                <tr>
+                  <td><strong>${name}</strong></td>
+                  <td class="num">${m.n_samples}</td>
+                  <td class="num">${(m.accuracy*100).toFixed(2)}%</td>
+                  <td class="num">${m.f1.toFixed(4)}</td>
+                  <td class="num good">${m.roc_auc.toFixed(4)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runPytest() {
+      const btn = document.getElementById('btn-test');
+      const badge = document.getElementById('test-badge');
+      const pre = document.getElementById('test-console');
+      btn.disabled = true;
+      badge.innerHTML = 'Running pytest...';
+      try {
+        const res = await fetch('/api/run-tests', { method: 'POST' });
+        const d = await res.json();
+        badge.innerHTML = d.passed
+          ? `<span class="pill green">ALL TESTS PASSED (${d.elapsed_seconds}s)</span>`
+          : `<span class="bad">Tests failed (exit ${d.returncode})</span>`;
+        pre.textContent = d.output;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadOverview();
+    loadPresets();
+  </script>
+</body>
+</html>

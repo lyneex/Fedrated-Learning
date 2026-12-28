@@ -1,0 +1,170 @@
+[
+  {
+    "round": 1,
+    "lr": 0.001,
+    "selection_macro_auc": 0.8074678120818659,
+    "validation_loss": 0.5636871754030335,
+    "validation_accuracy": 0.7096647459402828,
+    "validation_precision": 0.7042452830188679,
+    "validation_recall": 0.7561407951380096,
+    "validation_f1": 0.7292709732568079,
+    "validation_roc_auc": 0.7862007272958041,
+    "cohort_validation": {
+      "ptbxl_full": 0.8252152661343033,
+      "cardio_csv": 0.7897203580294285
+    },
+    "loss": 0.5636871754030335,
+    "accuracy": 0.7096647459402828,
+    "precision": 0.7042452830188679,
+    "recall": 0.7561407951380096,
+    "f1": 0.7292709732568079,
+    "roc_auc": 0.7862007272958041
+  },
+  {
+    "round": 2,
+    "lr": 0.0009695518130045147,
+    "selection_macro_auc": 0.8327019936303841,
+    "validation_loss": 0.5505022368486043,
+    "validation_accuracy": 0.7358564693556836,
+    "validation_precision": 0.7941534713763703,
+    "validation_recall": 0.660420359584705,
+    "validation_f1": 0.7211392230056685,
+    "validation_roc_auc": 0.8045753619016752,
+    "cohort_validation": {
+      "ptbxl_full": 0.8743748046264458,
+      "cardio_csv": 0.7910291826343225
+    },
+    "loss": 0.5505022368486043,
+    "accuracy": 0.7358564693556836,
+    "precision": 0.7941534713763703,
+    "recall": 0.660420359584705,
+    "f1": 0.7211392230056685,
+    "roc_auc": 0.8045753619016752
+  },
+  {
+    "round": 3,
+    "lr": 0.000882842712474619,
+    "selection_macro_auc": 0.8467236287064157,
+    "validation_loss": 0.5277853914740949,
+    "validation_accuracy": 0.7464641173389209,
+    "validation_precision": 0.8060200668896321,
+    "validation_recall": 0.6713091922005571,
+    "validation_f1": 0.7325227963525835,
+    "validation_roc_auc": 0.8135833174850787,
+    "cohort_validation": {
+      "ptbxl_full": 0.9021595882235927,
+      "cardio_csv": 0.7912876691892389
+    },
+    "loss": 0.5277853914740949,
+    "accuracy": 0.7464641173389209,
+    "precision": 0.8060200668896321,
+    "recall": 0.6713091922005571,
+    "f1": 0.7325227963525835,
+    "roc_auc": 0.8135833174850787
+  },
+  {
+    "round": 4,
+    "lr": 0.000753073372946036,
+    "selection_macro_auc": 0.8534863648717146,
+    "validation_loss": 0.5278218356397778,
+    "validation_accuracy": 0.7541906757464641,
+    "validation_precision": 0.7872989462007765,
+    "validation_recall": 0.7189161813117245,
+    "validation_f1": 0.7515552614162806,
+    "validation_roc_auc": 0.8196664716799074,
+    "cohort_validation": {
+      "ptbxl_full": 0.9161696481855124,
+      "cardio_csv": 0.7908030815579168
+    },
+    "loss": 0.5278218356397778,
+    "accuracy": 0.7541906757464641,
+    "precision": 0.7872989462007765,
+    "recall": 0.7189161813117245,
+    "f1": 0.7515552614162806,
+    "roc_auc": 0.8196664716799074
+  },
+  {
+    "round": 5,
+    "lr": 0.0006000000000000001,
+    "selection_macro_auc": 0.8569188500330096,
+    "validation_loss": 0.52780678976013,
+    "validation_accuracy": 0.7585123101100052,
+    "validation_precision": 0.8028776978417266,
+    "validation_recall": 0.7065079767029627,
+    "validation_f1": 0.7516163793103449,
+    "validation_roc_auc": 0.8244845471104563,
+    "cohort_validation": {
+      "ptbxl_full": 0.923538783426639,
+      "cardio_csv": 0.7902989166393801
+    },
+    "loss": 0.52780678976013,
+    "accuracy": 0.7585123101100052,
+    "precision": 0.8028776978417266,
+    "recall": 0.7065079767029627,
+    "f1": 0.7516163793103449,
+    "roc_auc": 0.8244845471104563
+  },
+  {
+    "round": 6,
+    "lr": 0.00044692662705396414,
+    "selection_macro_auc": 0.8595740252029336,
+    "validation_loss": 0.522884948738212,
+    "validation_accuracy": 0.7602147721320063,
+    "validation_precision": 0.7920573634859349,
+    "validation_recall": 0.7272727272727273,
+    "validation_f1": 0.7582838283828383,
+    "validation_roc_auc": 0.8301129954794528,
+    "cohort_validation": {
+      "ptbxl_full": 0.9292428031487113,
+      "cardio_csv": 0.7899052472571557
+    },
+    "loss": 0.522884948738212,
+    "accuracy": 0.7602147721320063,
+    "precision": 0.7920573634859349,
+    "recall": 0.7272727272727273,
+    "f1": 0.7582838283828383,
+    "roc_auc": 0.8301129954794528
+  },
+  {
+    "round": 7,
+    "lr": 0.00031715728752538104,
+    "selection_macro_auc": 0.8597992233168879,
+    "validation_loss": 0.5161936838568162,
+    "validation_accuracy": 0.7602147721320063,
+    "validation_precision": 0.8030910131654264,
+    "validation_recall": 0.7105596353507218,
+    "validation_f1": 0.7539970442026065,
+    "validation_roc_auc": 0.8368737612863439,
+    "cohort_validation": {
+      "ptbxl_full": 0.9295935874847253,
+      "cardio_csv": 0.7900048591490503
+    },
+    "loss": 0.5161936838568162,
+    "accuracy": 0.7602147721320063,
+    "precision": 0.8030910131654264,
+    "recall": 0.7105596353507218,
+    "f1": 0.7539970442026065,
+    "roc_auc": 0.8368737612863439
+  },
+  {
+    "round": 8,
+    "lr": 0.0002304481869954853,
+    "selection_macro_auc": 0.859806785766394,
+    "validation_loss": 0.5120318872632625,
+    "validation_accuracy": 0.7594290204295443,
+    "validation_precision": 0.7913907284768212,
+    "validation_recall": 0.7262598126107875,
+    "validation_f1": 0.757427703684141,
+    "validation_roc_auc": 0.837688564181104,
+    "cohort_validation": {
+      "ptbxl_full": 0.929384004944727,
+      "cardio_csv": 0.7902295665880612
+    },
+    "loss": 0.5120318872632625,
+    "accuracy": 0.7594290204295443,
+    "precision": 0.7913907284768212,
+    "recall": 0.7262598126107875,
+    "f1": 0.757427703684141,
+    "roc_auc": 0.837688564181104
+  }
+]

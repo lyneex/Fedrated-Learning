@@ -232,6 +232,12 @@ def prepare_image_data() -> Tuple[List[Dataset], Dataset, None, int]:
 
 def prepare_selected_data():
     """Dispatch data preparation to the mode selected in config.DATA_MODE."""
+    if config.DATA_MODE == "hybrid_multimodal":
+        from src.ptbxl_data import prepare_hybrid_multimodal_data
+        return prepare_hybrid_multimodal_data()
+    if config.DATA_MODE == "ptbxl_multimodal":
+        from src.ptbxl_data import prepare_ptbxl_multimodal_data
+        return prepare_ptbxl_multimodal_data()
     if config.DATA_MODE == "tabular":
         return prepare_data()
     if config.DATA_MODE == "cardiovascular_tabular":
@@ -249,7 +255,9 @@ def prepare_selected_data():
 
 
 def dataset_labels(dataset: Dataset) -> np.ndarray:
-    """Extract binary labels from project dataset types without loading images."""
+    """Extract binary labels from project dataset types without loading waveforms/images."""
+    if isinstance(dataset, ConcatDataset):
+        return np.concatenate([dataset_labels(sub) for sub in dataset.datasets])
     if isinstance(dataset, TensorDataset):
         return dataset.tensors[-1].detach().cpu().numpy().astype(int)
     if isinstance(dataset, Subset):

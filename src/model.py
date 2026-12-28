@@ -88,6 +88,9 @@ def build_model(n_features: int):
     """
     Factory: returns the model selected by config.DATA_MODE.
     """
+    if config.DATA_MODE in {"hybrid_multimodal", "ptbxl_multimodal"}:
+        from src.multimodal_model import CardioMultimodalNet
+        return CardioMultimodalNet(n_ehr_features=n_features)
     if config.DATA_MODE in {"image", "ecg_image"}:
         from src.multimodal_model import ImageClassifier
         return ImageClassifier()
@@ -98,6 +101,6 @@ def build_model(n_features: int):
         return CardioMLP(n_features=n_features)
     raise ValueError(
         f"Unsupported DATA_MODE={config.DATA_MODE!r}. "
-        "Choose 'tabular', 'image', or 'multimodal'."
+        "Choose 'hybrid_multimodal', 'ptbxl_multimodal', 'tabular', 'image', or 'multimodal'."
     )
 

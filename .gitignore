@@ -39,7 +39,7 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Large credentialed medical images are local data, not source code.
+# Large credentialed medical images and local datasets are not source code.
 data/images/*
 !data/images/.gitkeep
 data/mimic-iv/
@@ -48,3 +48,6 @@ data/manifests/mimic_multimodal.csv
 data/manifests/mimic_vitals.npz
 data/cardiovascular_multimodal/*
 !data/cardiovascular_multimodal/cardiovascular_dataset.csv
+data/cache/
+ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3/
+ptb-xl-*/

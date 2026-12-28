@@ -1,0 +1,56 @@
+{
+  "features": [
+    "age_years",
+    "height",
+    "weight",
+    "bmi",
+    "ap_hi",
+    "ap_lo",
+    "pulse_pressure",
+    "cholesterol",
+    "gluc",
+    "sex",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "continuous": [
+    "age_years",
+    "height",
+    "weight",
+    "bmi",
+    "ap_hi",
+    "ap_lo",
+    "pulse_pressure",
+    "cholesterol",
+    "gluc"
+  ],
+  "binary": [
+    "sex",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "means": {
+    "age_years": 54.90510559082031,
+    "height": 164.66311645507812,
+    "weight": 73.74308013916016,
+    "bmi": 27.27069854736328,
+    "ap_hi": 126.70823669433594,
+    "ap_lo": 81.30268859863281,
+    "pulse_pressure": 45.405548095703125,
+    "cholesterol": 1.3644018173217773,
+    "gluc": 1.2262229919433594
+  },
+  "stds": {
+    "age_years": 10.72676944732666,
+    "height": 8.23875904083252,
+    "weight": 14.53960132598877,
+    "bmi": 5.344370365142822,
+    "ap_hi": 16.723934173583984,
+    "ap_lo": 9.47394847869873,
+    "pulse_pressure": 11.682926177978516,
+    "cholesterol": 0.678741455078125,
+    "gluc": 0.5714924931526184
+  }
+}
